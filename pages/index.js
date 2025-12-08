@@ -1,32 +1,39 @@
+// pages/index.js
 import { useState } from "react";
-import WalletCard from "../components/WalletCard";
-import FaucetButton from "../components/FaucetButton";
+import { createWallet, queryBalance, requestFaucet } from "../lib/linera";
 
 export default function Home() {
   const [wallet, setWallet] = useState(null);
+  const [balance, setBalance] = useState(null);
+  const [faucetMsg, setFaucetMsg] = useState("");
 
-  const createWallet = async () => {
-    // Panggil helper dari lib/linera.js
-    const newWallet = await fetch("/api/create-wallet").then(res => res.json());
+  const handleCreateWallet = async () => {
+    const newWallet = await createWallet();
     setWallet(newWallet);
+    const bal = await queryBalance(newWallet.address);
+    setBalance(bal);
+  };
+
+  const handleFaucet = async () => {
+    if (!wallet) return;
+    const msg = await requestFaucet(wallet.address);
+    setFaucetMsg(msg);
+    const bal = await queryBalance(wallet.address);
+    setBalance(bal);
   };
 
   return (
     <div style={{ padding: "2rem", fontFamily: "sans-serif" }}>
-      <h1>Chain-Ritual MiniApp</h1>
-      <p>Interact with Linera testnet without terminal!</p>
-
-      {!wallet && (
-        <button onClick={createWallet} style={{ padding: "0.5rem 1rem" }}>
-          Create Wallet
-        </button>
-      )}
+      <h1>Mini Linera Wallet</h1>
+      <button onClick={handleCreateWallet}>Create Wallet</button>
 
       {wallet && (
-        <>
-          <WalletCard wallet={wallet} />
-          <FaucetButton wallet={wallet} />
-        </>
+        <div style={{ marginTop: "1rem", padding: "1rem", border: "1px solid #ccc" }}>
+          <p><strong>Address:</strong> {wallet.address}</p>
+          <p><strong>Balance:</strong> {balance}</p>
+          <button onClick={handleFaucet}>Request Faucet</button>
+          {faucetMsg && <p>{faucetMsg}</p>}
+        </div>
       )}
     </div>
   );
