@@ -1,4 +1,4 @@
-import MiniWallet from "@/components/MiniWallet";
+import MiniWallet from "../components/MiniWallet";
 
 export default function Home() {
   return (
